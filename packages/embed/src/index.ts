@@ -8,6 +8,7 @@ export {
   EMPTY_CELL,
   GRID,
   MAX_COLORS,
+  MASCOT_SCHEMA,
   MAX_HOLD,
   holdTicks,
   sequenceTicks

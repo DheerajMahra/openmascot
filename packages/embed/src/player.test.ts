@@ -8,7 +8,7 @@ import { MascotPlayer } from "./player";
 const doc: MascotDoc = {
   id: "m_test",
   name: "Testy",
-  version: 1,
+  schema: 1,
   grid: { w: 2, h: 2 },
   tick: 60,
   palette: ["#000000"],

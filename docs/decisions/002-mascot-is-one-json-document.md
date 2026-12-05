@@ -45,14 +45,14 @@ storage, export, embedding and sharing.
 
 - Pros: several moves per event, per-trigger options such as cooldowns.
 - Cons: more format and UI to build now.
-- Deferred: if needed, it becomes a format version bump with a mechanical migration.
+- Deferred: if needed, it becomes a `schema` bump with a mechanical migration.
 
 ## Consequences
 
-- Planned in `docs/hld.md` but not built yet: a `schema` field replacing the ambiguous `version`
-  field, a validator, a `migrate()` function and a `packages/schema` package that owns the format.
-  `packages/schema` is planned for phase 2; the version-field change should be settled then, before
-  documents reach a database.
+- Each doc names its format in `schema` (`MASCOT_SCHEMA`, now 1). It replaced an earlier `version`
+  field in phase 2, before documents reached a database, because next to stored records `version`
+  reads as a count of edits. `parseMascotDoc` rejects a `schema` it doesn't know and drops a leftover
+  `version`. A strict validator in `packages/schema` is planned for phase 2.
 - Every breaking change to the format is a breaking change to the `openmascot` package and needs a
   migration for saved mascots.
 - In phase 2 the document is stored whole (JSONB), with only the fields that are queried copied into

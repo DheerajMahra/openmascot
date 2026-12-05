@@ -7,7 +7,7 @@ import { Animator, expandSequence } from "./animator";
 const doc = (overrides: Partial<MascotDoc> = {}): MascotDoc => ({
   id: "m_test",
   name: "Test",
-  version: 1,
+  schema: 1,
   grid: { w: 2, h: 2 },
   tick: 60,
   palette: ["#000000"],

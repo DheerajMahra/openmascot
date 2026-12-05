@@ -9,7 +9,7 @@ import { defineMascotElement, emit, play } from "./element";
 const doc: MascotDoc = {
   id: "m_test",
   name: "Testy",
-  version: 1,
+  schema: 1,
   grid: { w: 2, h: 2 },
   tick: 60,
   palette: ["#000000"],

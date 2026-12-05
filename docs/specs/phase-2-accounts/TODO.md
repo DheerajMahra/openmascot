@@ -4,7 +4,7 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 
 ## Phase 0: Format decision
 
-- [ ] 0. Rename `MascotDoc.version` to `schema` (only if approved)
+- [x] 0. Rename `MascotDoc.version` to `schema` (only if approved)
 
 ## Phase 1: Foundation
 

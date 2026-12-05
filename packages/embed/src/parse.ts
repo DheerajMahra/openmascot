@@ -1,6 +1,6 @@
 import type { MascotDoc, MascotFrame } from "./types";
 
-import { DEFAULT_TICK } from "./format";
+import { DEFAULT_TICK, MASCOT_SCHEMA } from "./format";
 
 /*
  * Mascot files arrive as untyped JSON: fetched by <open-mascot src>, read back from storage,
@@ -38,16 +38,20 @@ const isString = (value: unknown): value is string => typeof value === "string";
  * A mascot document checked and brought up to date, or null when it can't be drawn.
  *
  * Required: a string `id`, a `grid` of positive whole numbers, a `palette` of strings and `poses`
- * as strings. Everything else falls back: no name reads as "", a missing or unusable `tick` as
+ * as strings. A `schema` other than MASCOT_SCHEMA is a format this runtime can't read, so the doc
+ * is rejected; a missing one reads as MASCOT_SCHEMA. Everything else falls back: no name reads as
+ * "", a missing or unusable `tick` as
  * the default, moves that aren't lists of frames and triggers that don't name a move are dropped.
  * Fields the runtime doesn't know are kept, so a newer studio's file survives a round trip.
  *
  * Migration: docs saved before moves stopped looping carry an "idle" trigger nothing reads; it
- * is dropped.
+ * is dropped. Docs saved before `schema` carry a `version` field instead; it is dropped too.
  */
 export const parseMascotDoc = (value: unknown): MascotDoc | null => {
   if (!isObject(value)) return null;
-  const { id, name, version, grid, tick, palette, poses } = value;
+  const { version: _version, ...rest } = value;
+  const { id, name, schema = MASCOT_SCHEMA, grid, tick, palette, poses } = rest;
+  if (schema !== MASCOT_SCHEMA) return null;
   if (typeof id !== "string") return null;
   if (!isObject(grid) || !isSize(grid.w) || !isSize(grid.h)) return null;
   if (!Array.isArray(palette) || !palette.every(isString)) return null;
@@ -57,10 +61,10 @@ export const parseMascotDoc = (value: unknown): MascotDoc | null => {
   delete triggers.idle;
 
   return {
-    ...value,
+    ...rest,
     id,
     name: typeof name === "string" ? name : "",
-    version: typeof version === "number" ? version : 1,
+    schema,
     grid: { w: grid.w, h: grid.h },
     tick: typeof tick === "number" && Number.isFinite(tick) && tick > 0 ? tick : DEFAULT_TICK,
     palette,

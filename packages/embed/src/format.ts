@@ -5,6 +5,12 @@ import type { MascotFrame } from "./types";
  * import these rather than restating them, so they can't drift from what the runtime plays.
  */
 
+/**
+ * The format version this runtime reads, stored in each doc's `schema`. It goes up only when the
+ * format changes in a way older readers can't play; a doc with a newer one is rejected, not guessed at.
+ */
+export const MASCOT_SCHEMA = 1;
+
 /** The grid every mascot is drawn on. `grid` stays in each doc so the file describes itself. */
 export const GRID = { w: 24, h: 16 } as const;
 
