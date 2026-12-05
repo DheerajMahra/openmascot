@@ -8,7 +8,7 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 
 ## Phase 1: Foundation
 
-- [ ] 1. `packages/schema`: strict zod `MascotDoc`, DTOs, error codes
+- [x] 1. `packages/schema`: strict zod `MascotDoc`, DTOs, error codes
 - [ ] 2. `apps/api` skeleton: env, request ID, logger, error handler, `GET /health`
 - [ ] 3. API on Vercel: `/health` live on preview and production
 - [ ] Checkpoint A: CI green, `/health` live, review

@@ -276,6 +276,8 @@ latest doc.
 - [ ] A one-minute drawing session sends at most about one save per second; reload shows the last
       edit (success criterion 5).
 - [ ] A failed save is retried with the latest doc; the editor never blocks.
+- [ ] The name, pose and move fields stop at the schema's limits (`MAX_NAME_LENGTH`,
+      `MAX_KEY_LENGTH`), so a save can't fail on a name the studio let through.
 
 **Verification:**
 
