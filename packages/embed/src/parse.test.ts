@@ -7,7 +7,7 @@ import { parseMascotDoc } from "./parse";
 const doc: MascotDoc = {
   id: "m_test",
   name: "Testy",
-  version: 1,
+  schema: 1,
   grid: { w: 2, h: 2 },
   tick: 80,
   palette: ["#000000"],
@@ -40,18 +40,11 @@ describe("parseMascotDoc", () => {
   });
 
   it("fills in what a hand-written file leaves out", () => {
-    const {
-      name: _name,
-      version: _version,
-      tick: _tick,
-      sequences: _s,
-      triggers: _t,
-      ...bare
-    } = doc;
+    const { name: _name, schema: _schema, tick: _tick, sequences: _s, triggers: _t, ...bare } = doc;
     expect(parseMascotDoc(bare)).toEqual({
       ...bare,
       name: "",
-      version: 1,
+      schema: 1,
       tick: 60,
       sequences: {},
       triggers: {}
@@ -68,6 +61,18 @@ describe("parseMascotDoc", () => {
     });
     expect(parsed?.sequences).toEqual(doc.sequences);
     expect(parsed?.triggers).toEqual(doc.triggers);
+  });
+
+  it("rejects a format it doesn't know", () => {
+    for (const schema of [2, 0, 1.5, "1", null]) {
+      expect(parseMascotDoc({ ...doc, schema })).toBeNull();
+    }
+  });
+
+  it("drops the version field older docs carry in place of schema", () => {
+    const parsed = parseMascotDoc({ ...doc, version: 1 });
+    expect(parsed).toEqual(doc);
+    expect(parsed).not.toHaveProperty("version");
   });
 
   it("drops the idle trigger older docs carry", () => {

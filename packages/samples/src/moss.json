@@ -1,7 +1,7 @@
 {
   "id": "m_moss",
   "name": "Moss",
-  "version": 1,
+  "schema": 1,
   "grid": {
     "w": 24,
     "h": 16

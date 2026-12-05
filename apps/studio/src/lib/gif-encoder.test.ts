@@ -30,7 +30,7 @@ describe("encodeMoveGif", () => {
   const doc: MascotDoc = {
     id: "m_test",
     name: "Test",
-    version: 1,
+    schema: 1,
     grid: { w: 2, h: 2 },
     tick: 100,
     palette: ["#000000"],

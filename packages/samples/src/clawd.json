@@ -1,7 +1,7 @@
 {
   "id": "m_8f2k",
   "name": "Clawd",
-  "version": 1,
+  "schema": 1,
   "grid": {
     "w": 24,
     "h": 16

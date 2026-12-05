@@ -23,7 +23,8 @@ export type MascotSequence = MascotFrame[];
 export interface MascotDoc {
   id: string;
   name: string;
-  version: number;
+  /** The format version the doc is written in (MASCOT_SCHEMA). Not a count of edits. */
+  schema: number;
   grid: { w: number; h: number };
   /** Milliseconds per animation tick. */
   tick: number;

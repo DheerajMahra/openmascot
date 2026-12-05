@@ -1,7 +1,7 @@
 import type { MascotDoc } from "openmascot";
 
 import { clawd, moss } from "@openmascot/samples";
-import { DEFAULT_TICK, GRID } from "openmascot";
+import { DEFAULT_TICK, GRID, MASCOT_SCHEMA } from "openmascot";
 
 import { UNTITLED } from "@/lib/doc-edits";
 import { blankPose, newId, randomPaintColor } from "@/lib/pose-utils";
@@ -38,7 +38,7 @@ export const createBlankMascot = (): MascotDoc => {
   return {
     id: newId(),
     name: UNTITLED,
-    version: 1,
+    schema: MASCOT_SCHEMA,
     grid,
     tick: DEFAULT_TICK,
     palette: [randomPaintColor()],
