@@ -1,0 +1,22 @@
+// The database's shape. Edit this, then `pnpm db:migrate` writes the SQL migration to commit.
+// The connection URL lives in prisma.config.ts, not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Mascot {
+  id        String   @id // the doc's id, created by the client (ADR-002)
+  ownerId   String // Clerk user ID; there is no users table
+  name      String // copied from doc.name for listing and logs
+  doc       Json // the whole MascotDoc, as JSONB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+}
