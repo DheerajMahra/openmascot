@@ -122,6 +122,10 @@ with `409 limit_reached`; replacing an existing mascot is always allowed. The st
 user the account is full and that deleting a mascot makes room. A signed-out draft that hits the
 limit on sign-in stays in the browser, as with any failed save.
 
+The limit is checked with a count before the insert, so two creates racing at 19 mascots can both
+pass and leave 21. Only the account itself can cause that, and the studio sends one save at a
+time, so it's accepted; a per-account lock would close it if it ever matters.
+
 CORS allows only the studio's origins and the `Authorization` and `Content-Type` headers. The
 allowed origins are the production studio (`CORS_ORIGINS`) plus, outside production, the
 project's Vercel preview domains (`CORS_PREVIEW_PATTERN`).
@@ -244,28 +248,48 @@ functions, factory functions over classes, doc comments that say why. Files are 
 modules use `<domain>.<layer>.ts`.
 
 Each layer only knows the one below it. Services take a DAO and never import Hono or Prisma, so
-they are tested with a fake DAO:
+they are tested with a fake DAO. The DAO reports what happened in storage; the service decides
+what it means and throws `AppError`. Every DAO write is scoped by owner and is one atomic
+statement, so ownership never depends on a read made earlier (no check-then-act):
 
 ```ts
 import type { MascotDoc } from "openmascot";
+
+import { MAX_MASCOTS_PER_USER } from "@openmascot/schema";
 
 import { AppError } from "../../errors";
 
 /** What the service needs from storage. The Prisma version lives in mascots.dao.ts. */
 export interface MascotsDao {
-  findById: (id: string) => Promise<StoredMascot | null>;
   listByOwner: (ownerId: string) => Promise<StoredMascot[]>;
-  upsert: (ownerId: string, doc: MascotDoc) => Promise<StoredMascot>;
-  remove: (id: string) => Promise<void>;
+  /** null when missing or owned by someone else: GET answers 404 for both. */
+  findOwned: (ownerId: string, id: string) => Promise<StoredMascot | null>;
+  /** Whether any owner has this id: tells DELETE's "already gone" from "not yours". */
+  exists: (id: string) => Promise<boolean>;
+  countByOwner: (ownerId: string) => Promise<number>;
+  /** Replaces the doc only if this owner has it; null otherwise. */
+  updateOwned: (ownerId: string, doc: MascotDoc) => Promise<StoredMascot | null>;
+  /** "taken" when the id already exists, under any owner. */
+  create: (ownerId: string, doc: MascotDoc) => Promise<StoredMascot | "taken">;
+  /** Whether a row of this owner's was deleted. */
+  removeOwned: (ownerId: string, id: string) => Promise<boolean>;
 }
 
 /** The ownership rules. A user only ever reads or writes their own mascots. */
 export const createMascotsService = (dao: MascotsDao) => ({
   /** Creates or replaces. Saving over someone else's id is refused, not silently forked. */
   save: async (ownerId: string, doc: MascotDoc) => {
-    const existing = await dao.findById(doc.id);
-    if (existing && existing.ownerId !== ownerId) throw new AppError("forbidden");
-    return dao.upsert(ownerId, doc);
+    const updated = await dao.updateOwned(ownerId, doc);
+    if (updated) return updated;
+    if ((await dao.countByOwner(ownerId)) >= MAX_MASCOTS_PER_USER) {
+      throw new AppError("limit_reached", "This account already has the most mascots it can hold");
+    }
+    const created = await dao.create(ownerId, doc);
+    if (created !== "taken") return created;
+    // The same user's two first saves can race; the loser's update now finds the row.
+    const retried = await dao.updateOwned(ownerId, doc);
+    if (retried) return retried;
+    throw new AppError("forbidden", "This mascot belongs to another account");
   }
   // list, get, remove …
 });

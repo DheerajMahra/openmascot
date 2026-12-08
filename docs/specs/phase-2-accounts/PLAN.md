@@ -160,8 +160,9 @@ Postgres service container and runs `test:integration`.
 
 - [ ] `db:up` and `db:migrate` create the `Mascot` table with the `(ownerId, updatedAt desc)`
       index.
-- [ ] `MascotsDao` (`findById`, `listByOwner`, `upsert`, `remove`) passes integration tests on
-      real Postgres.
+- [ ] `MascotsDao` (`listByOwner`, `findOwned`, `exists`, `countByOwner`, `updateOwned`,
+      `create`, `removeOwned`) passes integration tests on real Postgres; every write is scoped by
+      owner.
 - [ ] CI runs integration tests on every PR.
 
 **Verification:**
