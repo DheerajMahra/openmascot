@@ -10,7 +10,7 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 
 - [x] 1. `packages/schema`: strict zod `MascotDoc`, DTOs, error codes
 - [x] 2. `apps/api` skeleton: env, request ID, logger, error handler, `GET /health`
-- [ ] 3. API on Vercel: `/health` live on preview and production
+- [x] 3. API on Vercel: `/health` live on preview and production
 - [ ] Checkpoint A: CI green, `/health` live, review
 
 ## Phase 2: Signed in, see your library
