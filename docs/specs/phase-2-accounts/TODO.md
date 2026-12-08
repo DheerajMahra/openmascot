@@ -15,7 +15,7 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 
 ## Phase 2: Signed in, see your library
 
-- [ ] 4. Postgres (Docker), Prisma model + migration, DAO, integration harness in CI
+- [x] 4. Postgres (Docker), Prisma model + migration, DAO, integration harness in CI
 - [ ] 5. Clerk auth middleware, CORS, `GET /mascots`
 - [ ] 6. Studio: Clerk, Sign in / account menu, library from the API
 - [ ] 7. Neon dev branch for PR previews, studio preview → API preview

@@ -27,3 +27,33 @@ jobs:
       - run: pnpm check # typecheck + oxlint + oxfmt --check
       - run: pnpm test
       - run: pnpm --filter openmascot build
+
+  # API tests against a real Postgres. The service container is fresh for every run, so tests
+  # can empty it freely; migrations are applied by the test setup with `prisma migrate deploy`.
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: openmascot
+          POSTGRES_PASSWORD: openmascot
+          POSTGRES_DB: openmascot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U openmascot"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql://openmascot:openmascot@localhost:5432/openmascot_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # also runs `prisma generate`
+      - run: pnpm --filter @openmascot/api test:integration

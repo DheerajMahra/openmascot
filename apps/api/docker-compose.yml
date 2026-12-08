@@ -1,0 +1,22 @@
+# Local Postgres for development and integration tests (`pnpm db:up`). Two databases: `openmascot`
+# for `pnpm dev`, and `openmascot_test`, which integration tests empty before every test.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: openmascot
+      POSTGRES_PASSWORD: openmascot
+      POSTGRES_DB: openmascot
+    ports:
+      - "54320:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openmascot"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  postgres-data:
