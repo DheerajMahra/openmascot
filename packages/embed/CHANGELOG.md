@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/DheerajMahra/openmascot/compare/openmascot-v0.2.1...openmascot-v0.3.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **embed:** MascotDoc.version is replaced by MascotDoc.schema. Files with a `schema` other than 1 no longer play.
+
+### Features
+
+* **embed:** name the format version schema instead of version ([34d4386](https://github.com/DheerajMahra/openmascot/commit/34d43864d2a2d77f6054442ac502a99b713521da))
+
 ## [0.2.1](https://github.com/DheerajMahra/openmascot/compare/openmascot-v0.2.0...openmascot-v0.2.1) (2026-11-24)
 
 
