@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "./app";
 import { AppError } from "./errors";
 import { createLogger } from "./logger";
+import { createMascotsService } from "./modules/mascots/mascots.service";
+import { createFakeMascotsDao } from "./test/fake-mascots-dao";
+import { testAuth } from "./test/test-auth";
+
+const STUDIO = "https://studio.example";
 
 type LogLine = Record<string, unknown> & { level: number; msg: string; requestId?: string };
 
@@ -10,7 +15,12 @@ type LogLine = Record<string, unknown> & { level: number; msg: string; requestId
 const setup = () => {
   const lines: LogLine[] = [];
   const logger = createLogger("debug", { write: line => void lines.push(JSON.parse(line)) });
-  const app = createApp({ logger });
+  const app = createApp({
+    logger,
+    isAllowedOrigin: origin => origin === STUDIO,
+    auth: testAuth(),
+    mascots: createMascotsService(createFakeMascotsDao())
+  });
   app.get("/boom", () => {
     throw new Error("db password is hunter2");
   });
@@ -104,5 +114,50 @@ describe("errors", () => {
       stack: expect.stringContaining("app.test.ts")
     });
     expect(request).toMatchObject({ msg: "request", requestId, status: 500 });
+  });
+});
+
+/** What the browser sends before `GET /mascots` with a token: no token, just the question. */
+const preflight = (origin: string) =>
+  setup().app.request("/mascots", {
+    method: "OPTIONS",
+    headers: {
+      origin,
+      "access-control-request-method": "GET",
+      "access-control-request-headers": "authorization"
+    }
+  });
+
+describe("CORS", () => {
+  it("answers a studio's preflight itself, before auth, allowing our methods and headers", async () => {
+    const res = await preflight(STUDIO);
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-origin")).toBe(STUDIO);
+    expect(res.headers.get("access-control-allow-methods")).toBe("GET,PUT,DELETE");
+    expect(res.headers.get("access-control-allow-headers")).toBe("Authorization,Content-Type");
+    expect(res.headers.get("access-control-max-age")).toBe("600");
+    expect(res.headers.get("vary")).toContain("Origin");
+    expect(res.headers.get("access-control-allow-credentials")).toBeNull();
+  });
+
+  it("allows no other origin", async () => {
+    const res = await preflight("https://evil.example");
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("marks errors too, so the studio can read a 401 and ask the user to sign in", async () => {
+    const res = await setup().app.request("/mascots", { headers: { origin: STUDIO } });
+    expect(res.status).toBe(401);
+    expect(res.headers.get("access-control-allow-origin")).toBe(STUDIO);
+    expect(res.headers.get("www-authenticate")).toBe("Bearer");
+  });
+});
+
+describe("GET /mascots", () => {
+  it("lists the signed-in caller's mascots, behind auth", async () => {
+    const { app } = setup();
+    const res = await app.request("/mascots", { headers: { "x-test-user": "user_a" } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ mascots: [] });
   });
 });

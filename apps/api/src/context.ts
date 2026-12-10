@@ -7,5 +7,7 @@ export interface AppEnv {
     requestId: string;
     /** The app's logger with this request's ID bound to every line. */
     log: Logger;
+    /** The caller's Clerk user ID, set by the auth middleware from the verified token. */
+    userId: string;
   };
 }
