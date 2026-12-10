@@ -27,5 +27,5 @@ export const createApiClient = ({ baseUrl, getToken, fetch }: ApiClientOptions) 
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-/** The API's base URL for this deployment; the local API when unset. */
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
+/** The API's base URL for this build, chosen in next.config.ts. */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";

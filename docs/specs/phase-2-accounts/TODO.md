@@ -18,7 +18,7 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 - [x] 4. Postgres (Docker), Prisma model + migration, DAO, integration harness in CI
 - [x] 5. Clerk auth middleware, CORS, `GET /mascots`
 - [x] 6. Studio: Clerk, Sign in / account menu, library from the API
-- [ ] 7. Neon dev branch for PR previews, studio preview → API preview
+- [x] 7. Neon preview database for PR previews, studio preview → API preview
 - [ ] Checkpoint B: sign in on a preview and list mascots end to end, review
 
 ## Phase 3: Signed in, mascots save to the account
@@ -40,5 +40,5 @@ Details, acceptance criteria and verification for each task are in [PLAN.md](PLA
 - [ ] 14. Sign out: flush pending save, reset, keep nothing
 - [ ] 15. Session expired: keep the doc, save after sign-in
 - [ ] 16. ADRs: layered Hono API, Clerk without users table, Postgres JSONB via Prisma
-- [ ] 17. Production launch on Vercel + Neon `main`
+- [ ] 17. Production launch on Vercel + Neon `openmascot`
 - [ ] Checkpoint E: all 14 success criteria, CI runs unit + integration tests

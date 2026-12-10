@@ -17,7 +17,7 @@ const OriginList = z
 const EnvSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(8787),
-  /** Queries; Neon's pooled host in deployments. Migrations use DIRECT_URL, read by Prisma's CLI. */
+  /** Queries; Neon's pooled host in deployments. Migrations use DATABASE_URL_UNPOOLED, read by Prisma's CLI. */
   DATABASE_URL: z.url(),
   /**
    * Clerk's PEM public key, so tokens are verified without a network call. Env files and some

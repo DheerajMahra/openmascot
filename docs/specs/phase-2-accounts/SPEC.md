@@ -132,14 +132,18 @@ project's Vercel preview domains (`CORS_PREVIEW_PATTERN`).
 
 ### Environments
 
-| Environment | Studio                | API                               | Database                   |
-| ----------- | --------------------- | --------------------------------- | -------------------------- |
-| Local       | `localhost:3000`      | `localhost:8787`                  | Postgres in Docker         |
-| PR previews | Vercel preview per PR | Vercel preview per PR             | One shared Neon dev branch |
-| Production  | Vercel production     | Vercel production, default domain | Neon main branch           |
+| Environment | Studio                | API                               | Database                                      |
+| ----------- | --------------------- | --------------------------------- | --------------------------------------------- |
+| Local       | `localhost:3000`      | `localhost:8787`                  | Postgres in Docker                            |
+| PR previews | Vercel preview per PR | Vercel preview per PR             | One shared Neon project, `openmascot-preview` |
+| Production  | Vercel production     | Vercel production, default domain | Neon project `openmascot`                     |
 
-Migrations run against the dev branch on preview deploys and against main only on a production
-deploy.
+Previews and production use separate Neon projects, not branches of one project, so a preview
+never starts from a copy of production data and holds no credentials for it. Vercel's Neon
+integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` per environment. Each API deploy runs
+`prisma migrate deploy` against its own environment's database before building.
+
+Both databases and the API's functions run in Singapore (`sin1`), so queries stay in one region.
 
 ### Data model
 
@@ -163,7 +167,7 @@ There is no `users` table and no Clerk webhook (see Not Doing).
 | App    | Variable                                                | Purpose                                                                           |
 | ------ | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | api    | `DATABASE_URL`                                          | Pooled connection for queries                                                     |
-| api    | `DIRECT_URL`                                            | Direct connection for migrations (Neon)                                           |
+| api    | `DATABASE_URL_UNPOOLED`                                 | Direct connection for migrations (Neon's name for it on Vercel)                   |
 | api    | `CLERK_JWT_KEY`                                         | Clerk's PEM public key: tokens are verified without a network call                |
 | api    | `CORS_ORIGINS`                                          | Comma-separated studio origins; CORS and the token's `azp` check share them       |
 | api    | `CORS_PREVIEW_PATTERN`                                  | Vercel preview origins (`*` = one label), for CORS and `azp`; unset in production |
