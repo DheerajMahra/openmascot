@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 
@@ -34,9 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* React hoists this into <head>; the root layout never unmounts, so neither does the title. */}
         <title>OpenMascot Studio</title>
         {/* A short delay so tooltips don't flash while the pointer is just passing over. */}
-        <TooltipProvider delay={400}>
-          <MascotProvider>{children}</MascotProvider>
-        </TooltipProvider>
+        <ClerkProvider>
+          <TooltipProvider delay={400}>
+            <MascotProvider>{children}</MascotProvider>
+          </TooltipProvider>
+        </ClerkProvider>
         <Analytics />
       </body>
     </html>

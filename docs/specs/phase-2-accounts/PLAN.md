@@ -215,7 +215,7 @@ lists the account's mascots from the API through a typed `hc` client.
 - [ ] Locally, sign in with GitHub and with Google; the library request carries a Bearer token
       and returns 200.
 
-**Dependencies:** Task 5. **Files:** `apps/studio/src/app/layout.tsx`, `middleware.ts` (Clerk),
+**Dependencies:** Task 5. **Files:** `apps/studio/src/app/layout.tsx`, `proxy.ts` (Clerk; Next 16 renamed `middleware.ts`),
 `components/layout/app-header.tsx`, `components/layout/account-control.tsx`,
 `lib/api-client.ts`, `features/start/hooks/use-saved-mascots.ts`. **Scope:** M
 

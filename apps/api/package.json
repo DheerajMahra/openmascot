@@ -4,6 +4,11 @@
   "private": true,
   "description": "The OpenMascot API: saved mascots for signed-in users.",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/app.ts"
+    }
+  },
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",

@@ -30,14 +30,15 @@ import { UNTITLED } from "@/lib/doc-edits";
 
 /**
  * One saved mascot on the Start page. The whole row opens it (the name's link stretches over the
- * row); the ⋯ menu sits above that link and holds Delete, which asks first.
+ * row); the ⋯ menu sits above that link and holds Delete, which asks first. Without `onDelete`
+ * there is no menu.
  */
 export const MascotRow = ({
   mascot: { doc, updatedAt },
   onDelete
 }: {
   mascot: SavedMascot;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) => {
   const [confirming, setConfirming] = useState(false);
   const name = doc.name.trim() || UNTITLED;
@@ -57,45 +58,49 @@ export const MascotRow = ({
         <span className="text-xs text-muted">Edited {timeAgo(updatedAt)}</span>
       </span>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <IconButton
-              label={`More options for ${name}`}
-              variant="ghost"
-              className="relative z-10 ml-auto"
-            />
-          }
-        >
-          <EllipsisIcon size={18} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent aria-label={`${name} options`} align="end" className="w-40">
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
-            <AlertDialogDescription>This can&apos;t be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                setConfirming(false);
-                onDelete();
-              }}
+      {onDelete ? (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <IconButton
+                  label={`More options for ${name}`}
+                  variant="ghost"
+                  className="relative z-10 ml-auto"
+                />
+              }
             >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              <EllipsisIcon size={18} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent aria-label={`${name} options`} align="end" className="w-40">
+              <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <AlertDialog open={confirming} onOpenChange={setConfirming}>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
+                <AlertDialogDescription>This can&apos;t be undone.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={() => {
+                    setConfirming(false);
+                    onDelete();
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      ) : null}
     </div>
   );
 };

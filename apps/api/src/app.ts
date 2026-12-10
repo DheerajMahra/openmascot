@@ -42,10 +42,13 @@ export const createApp = ({ logger, isAllowedOrigin, auth, mascots }: AppDeps) =
   app.onError(errorHandler(logger));
   app.notFound(notFound);
 
-  app.get("/health", c => c.json({ ok: true }));
-
   app.use("/mascots/*", auth);
-  app.route("/mascots", mascotsController(mascots));
 
-  return app;
+  // Routes are chained so their types add up: AppType carries every path, method and response.
+  return app
+    .get("/health", c => c.json({ ok: true }))
+    .route("/mascots", mascotsController(mascots));
 };
+
+/** The API's routes as types, for the studio's typed `hc` client. Types only: no server code. */
+export type AppType = ReturnType<typeof createApp>;
