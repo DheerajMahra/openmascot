@@ -80,18 +80,18 @@ The studio is live but has no real users. Mascots in phase 1's local library
 
 ## Tech Stack
 
-| Layer          | Choice                                                                                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| API framework  | Hono, on Node 24, TypeScript strict                                                                                                                                                                                                                    |
-| Auth           | Clerk (GitHub and Google sign-in), a development instance until launch. The API verifies session tokens locally with `CLERK_JWT_KEY`, so verification needs no network call, and checks the token was issued for a studio origin (`authorizedParties`) |
-| Database       | Postgres. Neon when deployed, Docker locally                                                                                                                                                                                                           |
-| ORM            | Prisma, with migrations in `apps/api/prisma/migrations`                                                                                                                                                                                                |
-| Validation     | zod schemas in a new `packages/schema`, shared by the API and studio. They are the one strict definition of a valid doc; the runtime keeps its own lenient `parseMascotDoc` for reading docs on third-party pages                                      |
-| Typed client   | Hono's `hc`, typed from the API's route types                                                                                                                                                                                                          |
-| Logging        | pino, JSON lines                                                                                                                                                                                                                                       |
-| Tests          | Vitest (as in the rest of the repo)                                                                                                                                                                                                                    |
-| Hosting        | API and studio on Vercel, the API on Vercel's default domain at first. `app.ts` stays free of platform code, so the same app can run as a long-running Node server later                                                                               |
-| Studio auth UI | `@clerk/nextjs`                                                                                                                                                                                                                                        |
+| Layer          | Choice                                                                                                                                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API framework  | Hono, on Node 24, TypeScript strict                                                                                                                                                                                                          |
+| Auth           | Clerk (GitHub and Google sign-in), a development instance until launch. The API verifies session tokens locally with `CLERK_JWT_KEY`, so verification needs no network call, and checks the token was issued for a studio origin (its `azp`) |
+| Database       | Postgres. Neon when deployed, Docker locally                                                                                                                                                                                                 |
+| ORM            | Prisma, with migrations in `apps/api/prisma/migrations`                                                                                                                                                                                      |
+| Validation     | zod schemas in a new `packages/schema`, shared by the API and studio. They are the one strict definition of a valid doc; the runtime keeps its own lenient `parseMascotDoc` for reading docs on third-party pages                            |
+| Typed client   | Hono's `hc`, typed from the API's route types                                                                                                                                                                                                |
+| Logging        | pino, JSON lines                                                                                                                                                                                                                             |
+| Tests          | Vitest (as in the rest of the repo)                                                                                                                                                                                                          |
+| Hosting        | API and studio on Vercel, the API on Vercel's default domain at first. `app.ts` stays free of platform code, so the same app can run as a long-running Node server later                                                                     |
+| Studio auth UI | `@clerk/nextjs`                                                                                                                                                                                                                              |
 
 Exact package versions and the Clerk/Prisma integration details (Hono middleware vs
 `@clerk/backend`, Prisma driver adapter for Neon) are checked against current official docs in
@@ -132,14 +132,18 @@ project's Vercel preview domains (`CORS_PREVIEW_PATTERN`).
 
 ### Environments
 
-| Environment | Studio                | API                               | Database                   |
-| ----------- | --------------------- | --------------------------------- | -------------------------- |
-| Local       | `localhost:3000`      | `localhost:8787`                  | Postgres in Docker         |
-| PR previews | Vercel preview per PR | Vercel preview per PR             | One shared Neon dev branch |
-| Production  | Vercel production     | Vercel production, default domain | Neon main branch           |
+| Environment | Studio                | API                               | Database                                      |
+| ----------- | --------------------- | --------------------------------- | --------------------------------------------- |
+| Local       | `localhost:3000`      | `localhost:8787`                  | Postgres in Docker                            |
+| PR previews | Vercel preview per PR | Vercel preview per PR             | One shared Neon project, `openmascot-preview` |
+| Production  | Vercel production     | Vercel production, default domain | Neon project `openmascot`                     |
 
-Migrations run against the dev branch on preview deploys and against main only on a production
-deploy.
+Previews and production use separate Neon projects, not branches of one project, so a preview
+never starts from a copy of production data and holds no credentials for it. Vercel's Neon
+integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` per environment. Each API deploy runs
+`prisma migrate deploy` against its own environment's database before building.
+
+Both databases and the API's functions run in Singapore (`sin1`), so queries stay in one region.
 
 ### Data model
 
@@ -160,16 +164,16 @@ There is no `users` table and no Clerk webhook (see Not Doing).
 
 ### Environment
 
-| App    | Variable                                                | Purpose                                                                               |
-| ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| api    | `DATABASE_URL`                                          | Pooled connection for queries                                                         |
-| api    | `DIRECT_URL`                                            | Direct connection for migrations (Neon)                                               |
-| api    | `CLERK_SECRET_KEY`, `CLERK_JWT_KEY`                     | Token verification                                                                    |
-| api    | `CORS_ORIGINS`                                          | Comma-separated allowed studio origins; also the `authorizedParties` for token checks |
-| api    | `CORS_PREVIEW_PATTERN`                                  | Vercel preview origins to allow; unset in production                                  |
-| api    | `LOG_LEVEL`                                             | pino level, default `info`                                                            |
-| studio | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk in Next.js                                                                      |
-| studio | `NEXT_PUBLIC_API_URL`                                   | Base URL of `apps/api`                                                                |
+| App    | Variable                                                | Purpose                                                                           |
+| ------ | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| api    | `DATABASE_URL`                                          | Pooled connection for queries                                                     |
+| api    | `DATABASE_URL_UNPOOLED`                                 | Direct connection for migrations (Neon's name for it on Vercel)                   |
+| api    | `CLERK_JWT_KEY`                                         | Clerk's PEM public key: tokens are verified without a network call                |
+| api    | `CORS_ORIGINS`                                          | Comma-separated studio origins; CORS and the token's `azp` check share them       |
+| api    | `CORS_PREVIEW_PATTERN`                                  | Vercel preview origins (`*` = one label), for CORS and `azp`; unset in production |
+| api    | `LOG_LEVEL`                                             | pino level, default `info`                                                        |
+| studio | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk in Next.js                                                                  |
+| studio | `NEXT_PUBLIC_API_URL`                                   | Base URL of `apps/api`                                                            |
 
 Each app has a committed `.env.example`. Real values are never committed.
 

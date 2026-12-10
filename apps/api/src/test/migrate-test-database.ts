@@ -8,7 +8,7 @@ import { testDatabaseUrl } from "./test-database";
  */
 export default function setup() {
   execFileSync("prisma", ["migrate", "deploy"], {
-    env: { ...process.env, DIRECT_URL: testDatabaseUrl() },
+    env: { ...process.env, DATABASE_URL_UNPOOLED: testDatabaseUrl() },
     stdio: "pipe"
   });
 }

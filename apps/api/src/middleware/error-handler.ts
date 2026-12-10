@@ -16,6 +16,8 @@ export const errorHandler =
   (logger: Logger): ErrorHandler<AppEnv> =>
   (err, c) => {
     if (err instanceof AppError) {
+      // RFC 9110: a 401 names the scheme the client should authenticate with.
+      if (err.code === "unauthorized") c.header("WWW-Authenticate", "Bearer");
       const body: ErrorBody = { error: { code: err.code, message: err.message } };
       return c.json(body, ERROR_STATUS[err.code]);
     }

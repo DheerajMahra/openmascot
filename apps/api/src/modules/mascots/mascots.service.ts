@@ -28,3 +28,14 @@ export interface MascotsDao {
   /** Whether a row of this owner's was deleted. */
   removeOwned: (ownerId: string, id: string) => Promise<boolean>;
 }
+
+/**
+ * The ownership rules. A user only ever reads or writes their own mascots: every method takes the
+ * caller's ID, from the verified token, and there is no way to ask about anyone else's.
+ */
+export const createMascotsService = (dao: MascotsDao) => ({
+  /** The caller's mascots, most recently saved first. */
+  list: (ownerId: string) => dao.listByOwner(ownerId)
+});
+
+export type MascotsService = ReturnType<typeof createMascotsService>;

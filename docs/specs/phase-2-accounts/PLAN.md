@@ -215,20 +215,21 @@ lists the account's mascots from the API through a typed `hc` client.
 - [ ] Locally, sign in with GitHub and with Google; the library request carries a Bearer token
       and returns 200.
 
-**Dependencies:** Task 5. **Files:** `apps/studio/src/app/layout.tsx`, `middleware.ts` (Clerk),
+**Dependencies:** Task 5. **Files:** `apps/studio/src/app/layout.tsx`, `proxy.ts` (Clerk; Next 16 renamed `middleware.ts`),
 `components/layout/app-header.tsx`, `components/layout/account-control.tsx`,
 `lib/api-client.ts`, `features/start/hooks/use-saved-mascots.ts`. **Scope:** M
 
 #### Task 7: Neon and preview environments
 
-**Description:** Connect the Vercel API to a shared Neon dev branch for previews, with the studio
-preview pointing at its API preview. Migrations run on the dev branch for previews.
+**Description:** Connect the Vercel API to a shared preview Neon project (`openmascot-preview`),
+separate from production's (`openmascot`), with the studio preview pointing at its API preview.
+Each deploy migrates its own environment's database.
 
 **Acceptance criteria:**
 
 - [ ] A PR's studio preview signs in and loads the (empty) library from its API preview.
-- [ ] Pooled `DATABASE_URL` for queries, `DIRECT_URL` for migrations.
-- [ ] Nothing in previews can reach Neon `main`.
+- [ ] Pooled `DATABASE_URL` for queries, `DATABASE_URL_UNPOOLED` for migrations.
+- [ ] Nothing in previews can reach the production database.
 
 **Verification:**
 
@@ -439,7 +440,7 @@ Prisma. Update the docs index and README for running the API.
 
 #### Task 17: Production launch
 
-**Description:** Production env on Vercel for both apps against Neon `main`, with migrations on
+**Description:** Production env on Vercel for both apps against the `openmascot` Neon project, with migrations on
 production deploys only.
 
 **Acceptance criteria:**
@@ -476,7 +477,7 @@ production deploys only.
 | Hono + Prisma on Vercel functions (bundling, engine, cold starts)      | High   | Deploy the skeleton in task 3 and the database in task 7, before any studio code depends on them.       |
 | Too many Postgres connections from serverless functions                | Med    | Neon's pooled URL for queries, direct URL only for migrations; one Prisma client per function instance. |
 | Clerk `authorizedParties` doesn't accept a pattern for preview origins | Med    | Check `azp` against `CORS_PREVIEW_PATTERN` ourselves outside production; test it in task 5.             |
-| PR previews share one Neon dev branch, so migrations can collide       | Low    | One migration this phase; later changes stay additive. Reset the dev branch if it drifts.               |
+| PR previews share one Neon preview database, so migrations can collide | Low    | One migration this phase; later changes stay additive. Reset the preview database if it drifts.         |
 | Clerk's redirect sign-in reloads the page mid-edit                     | Low    | The signed-out draft is already in `localStorage`; signed-in edits flush before sign-out or redirect.   |
 | Strict zod doc and lenient `parseMascotDoc` disagree                   | Med    | Task 1 runs every sample through both; a type test fails if the shapes drift.                           |
 | Autosave rework breaks phase 1 editing                                 | Med    | Existing reducer and autosave tests stay; new behaviour lands test-first with fake timers.              |

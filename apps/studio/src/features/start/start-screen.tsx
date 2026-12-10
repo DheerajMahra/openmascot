@@ -5,9 +5,7 @@ import { YourMascots } from "@/features/start/components/your-mascots";
 /** Landing screen: open a saved mascot or pick a starting point. */
 export const StartScreen = () => (
   <>
-    <AppHeader>
-      <span className="ml-auto text-[13px] text-muted">Open-source pixel mascot maker</span>
-    </AppHeader>
+    <AppHeader />
 
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-8 px-6 pt-9 pb-12">
       <div className="flex flex-col gap-1.5">

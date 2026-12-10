@@ -8,7 +8,7 @@ const CONNECTION_TIMEOUT_MS = 5_000;
 /**
  * One client per process (on Vercel, per instance), made by the entry point and passed down. Each
  * client owns a small pg pool, so never make one per request. `connectionString` is the pooled
- * DATABASE_URL; migrations use DIRECT_URL through prisma.config.ts instead.
+ * DATABASE_URL; migrations use DATABASE_URL_UNPOOLED through prisma.config.ts instead.
  */
 export const createDb = (connectionString: string) =>
   new PrismaClient({
